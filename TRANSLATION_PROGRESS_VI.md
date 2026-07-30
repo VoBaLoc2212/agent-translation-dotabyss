@@ -1,13 +1,131 @@
-# Tiến trình dịch hiện tại
+---
+document_type: translation_progress
+schema_version: 2
+
+active_workflow:
+  id: JA_JSON_TO_SEMANTIC_CHUNKS_TO_VI_JSON
+  version: 2
+  status: ACTIVE
+  source_pattern: dotabyss-translation-main/translations/novels/**/ja.json
+  output_pattern: dotabyss-translation-main/translations/novels/**/vi.json
+
+legacy_workflow:
+  id: JP_NOVELS_TO_EN_MATCHING_TO_VI_ASSET_TXT
+  version: 1
+  status: ARCHIVED
+  output_pattern: Translation/vi/RedirectedResources/assets/unnamed_assetbundle/*.txt
+  artifact_policy: REFERENCE_ONLY
+
+completion_source_of_truth:
+  artifact: vi.json
+  workflow: JA_JSON_TO_SEMANTIC_CHUNKS_TO_VI_JSON
+  requires_structural_validation: true
+  requires_linguistic_qa: true
+
+last_updated: 2026-07-30
+current_batch: []
+next_pending_ids:
+  - hmr_10010100011
+  - hmr_10010100012
+  - hmr_10010100013
+  - hmr_10010100021
+  - hmr_10010100022
+  - hmr_10010100023
+current_scan:
+  ja_json_scene_count: 964
+  vi_json_scene_count: 247
+  key_matched_vi_json_count: 164
+  key_mismatch_vi_json_count: 83
+  invalid_vi_json_count: 0
+  pending_without_vi_json_count: 717
+  legacy_asset_txt_count: 165
+---
+
+# Tiến trình Việt hóa Dot Abyss
+
+## Chỉ thị bắt buộc dành cho agent
+
+Workflow đang hoạt động là:
+
+```text
+ja.json
+-> phân tích ngữ cảnh
+-> chia semantic chunks
+-> dịch từng chunk
+-> merge
+-> Structural QA
+-> Linguistic QA
+-> vi.json
+```
+
+Đây là workflow mặc định duy nhất. Không tự động tiếp tục workflow asset `.txt` cũ, không tạo thêm asset `.txt`, không chạy script chuyên cho workflow cũ và không xem asset `.txt` là output hoàn thành, trừ khi người dùng yêu cầu rõ ràng.
+
+Workflow cũ:
+
+```text
+JP novels
+-> EN matching
+-> VI asset TXT
+```
+
+đã được chuyển sang trạng thái `ARCHIVED`. Các file trong `Translation/vi/RedirectedResources/assets/unnamed_assetbundle` chỉ là dữ liệu tham khảo/translation memory. Một scene có asset `.txt` nhưng chưa có `vi.json` hợp lệ vẫn là `PENDING` trong workflow hiện hành.
+
+Nếu tài liệu khác trong repository mâu thuẫn với frontmatter ở đầu file này, frontmatter `active_workflow` được ưu tiên.
+
+## Tiêu chuẩn hoàn thành hiện hành
+
+Một scene chỉ được xem là `COMPLETED` khi thỏa mãn toàn bộ điều kiện:
+
+1. Có `dotabyss-translation-main/translations/novels/<scene_id>/ja.json`.
+2. Có `vi.json` tương ứng trong cùng thư mục scene.
+3. `ja.json` và `vi.json` đều parse JSON thành công.
+4. Key của `vi.json` khớp đầy đủ với key của `ja.json`.
+5. Không thiếu entry, không thừa entry, không đổi thứ tự key.
+6. Tag, placeholder, escape sequence và cấu trúc dữ liệu được giữ nguyên.
+7. Không còn tiếng Nhật sót ngoài những nội dung được chủ ý giữ lại.
+8. Đã vượt qua Structural QA và Linguistic QA.
+
+Sự tồn tại đơn thuần của `vi.json` chưa đủ để kết luận hoàn thành. Nếu có `vi.json` nhưng chưa QA, trạng thái là `NEEDS_QA`. Nếu lệch key hoặc lỗi dịch blocker, trạng thái là `NEEDS_FIX`.
+
+## Thuật toán chọn việc tiếp theo
+
+Agent chính phải thực hiện theo thứ tự:
+
+1. Đọc toàn bộ file này.
+2. Xác nhận `active_workflow.status` là `ACTIVE`.
+3. Quét `dotabyss-translation-main/translations/novels/**/ja.json`.
+4. Với từng scene, kiểm tra `vi.json`.
+5. Phân loại trạng thái:
+
+| Điều kiện | Trạng thái |
+|---|---|
+| Có `ja.json`, chưa có `vi.json` | `PENDING` |
+| Có `vi.json`, chưa được QA | `NEEDS_QA` |
+| Có lỗi cấu trúc hoặc lỗi dịch blocker | `NEEDS_FIX` |
+| Đang được batch xử lý | `IN_PROGRESS` |
+| Đã vượt qua toàn bộ QA | `COMPLETED` |
+| Thiếu dữ liệu hoặc thiếu ngữ cảnh bắt buộc | `BLOCKED` |
+
+6. Ưu tiên xử lý theo thứ tự:
+
+```text
+NEEDS_FIX -> NEEDS_QA -> PENDING -> BLOCKED
+```
+
+Không dùng danh sách asset `.txt` để quyết định bỏ qua một scene. Asset `.txt` chỉ được đọc để tham khảo thuật ngữ, giọng văn hoặc bản dịch cũ sau khi đã xác định scene bằng `ja.json`.
+
+# Dữ liệu lịch sử từ lần rà soát trước
+
+Phần bên dưới là snapshot cũ ngày 2026-07-24. Các số liệu này được giữ lại để tham khảo lịch sử, không phải nguồn quyết định completion hiện hành.
 
 Ngày rà soát: 2026-07-24
 
-## Căn cứ rà soát
+## Căn cứ rà soát lịch sử
 
-- `Translation/vi/RedirectedResources/assets/unnamed_assetbundle`: file `.txt` trong thư mục này được xem là đã có bản dịch assetbundle.
-- `dotabyss-translation-main/translations/novels/**/vi.json`: thư mục novel nào đã có `vi.json` được xem là đã có bản dịch novel.
+- Trong lần rà soát cũ, `Translation/vi/RedirectedResources/assets/unnamed_assetbundle`: file `.txt` trong thư mục này được xem là đã có bản dịch assetbundle.
+- Trong lần rà soát cũ, `dotabyss-translation-main/translations/novels/**/vi.json`: thư mục novel nào đã có `vi.json` được xem là đã có bản dịch novel.
 
-## Tổng quan
+## Tổng quan lịch sử
 
 - Assetbundle đã dịch: 165 file `.txt`.
 - Novel đã tạo `vi.json`: 82 file.

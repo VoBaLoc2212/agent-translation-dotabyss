@@ -2,197 +2,182 @@
 
 ## Mục tiêu
 
-Dịch cốt truyện từ tiếng Nhật sang tiếng Việt bằng cách đối chiếu ba nguồn:
-
-1. JP–EN trong `novels`;
-2. chuỗi EN thực tế trong asset bundle EN;
-3. file output tương ứng trong asset bundle VI.
-
-Tất cả đường dẫn trong skill phải là **đường dẫn tương đối**, không gắn ổ đĩa như `E:` hoặc `D:`. Thư mục làm việc được giả định là thư mục cha chứa `AgentTranslation`.
-
-## Các thư mục bắt buộc phải đọc
+Workflow hiện hành dịch trực tiếp từng scene từ:
 
 ```text
-AgentTranslation\dotabyss-translation-main\translations\novels
-AgentTranslation\Translation\vi
+AgentTranslation\dotabyss-translation-main\translations\novels\<scene_id>\ja.json
 ```
 
-Trong đó, các thư mục trọng tâm là:
+sang:
 
 ```text
-AgentTranslation\dotabyss-translation-main\translations\novels
-AgentTranslation\Translation\en\RedirectedResources\assets\unnamed_assetbundle
+AgentTranslation\dotabyss-translation-main\translations\novels\<scene_id>\vi.json
+```
+
+Quy trình asset bundle `.txt` cũ đã được lưu trữ. Các file trong:
+
+```text
 AgentTranslation\Translation\vi\RedirectedResources\assets\unnamed_assetbundle
 ```
+
+chỉ là dữ liệu tham khảo hoặc translation memory, không phải output cuối của workflow hiện hành.
+
+Tất cả đường dẫn trong skill phải là đường dẫn tương đối, không gắn ổ đĩa như `E:` hoặc `D:`.
+
+## Source of Truth
+
+Trước khi xử lý, agent phải đọc:
+
+```text
+AgentTranslation\TRANSLATION_PROGRESS_VI.md
+```
+
+Frontmatter của file này quyết định workflow đang hoạt động, trạng thái workflow cũ và tiêu chí hoàn thành. Nếu tài liệu khác mâu thuẫn với `active_workflow`, ưu tiên `TRANSLATION_PROGRESS_VI.md`.
 
 ## Vai trò của từng thư mục
 
-### `novels`
+### `dotabyss-translation-main\translations\novels`
 
-Đây là kho cốt truyện có dữ liệu JP và EN. Hermes phải lập chỉ mục toàn bộ file bên trong để biết từng câu tiếng Nhật đã được ánh xạ sang tiếng Anh thế nào.
-
-Ví dụ:
+Đây là nguồn chính của workflow hiện hành. Mỗi thư mục scene có thể chứa:
 
 ```text
-タイトルを設定してください
-Please Set a Title.
+ja.json
+en.json
+vi.json
 ```
 
-Không cần nhồi toàn bộ kho truyện vào một request. Phải:
+`ja.json` là nguồn dịch chính. `en.json` chỉ dùng để giải nghĩa phụ hoặc đối chiếu khi câu Nhật mơ hồ. `vi.json` là output cuối sau khi merge và QA.
 
-1. liệt kê toàn bộ file;
-2. tạo index theo tên scene/folder;
-3. đọc file tương ứng khi xử lý từng asset;
-4. lưu mapping JP → EN → VI vào translation memory.
+### Asset bundle EN/VI
 
-### Asset bundle EN
+Các thư mục:
 
 ```text
 AgentTranslation\Translation\en\RedirectedResources\assets\unnamed_assetbundle
-```
-
-Đây là nguồn chứa chuỗi EN thực tế mà game/tool đang dùng. Hermes phải bắt đúng từng chuỗi EN trong file TXT để đối chiếu với EN trong `novels`.
-
-### Asset bundle VI
-
-```text
 AgentTranslation\Translation\vi\RedirectedResources\assets\unnamed_assetbundle
 ```
 
-Đây là output cuối cùng. Không dịch trực tiếp trên file EN. Quy trình là copy file EN sang VI rồi chỉ thay field tiếng Anh tương ứng bằng tiếng Việt.
+thuộc workflow cũ `JP novels -> EN matching -> VI asset TXT`. Chỉ đọc các file này khi cần tham khảo bản dịch cũ, thuật ngữ hoặc chuỗi đã từng xuất hiện. Không dùng chúng để quyết định scene nào đã hoàn thành.
 
-## Quy trình xử lý một file
+## Quy trình xử lý một scene
 
 Ví dụ:
 
 ```text
-evs_10200010101.txt
+hmr_10010100011
 ```
 
-### Bước 1 — Xác định file nguồn EN
+### Bước 1 - Chọn scene
 
-Tìm:
+Quét:
 
 ```text
-AgentTranslation\Translation\en\RedirectedResources\assets\unnamed_assetbundle\evs_10200010101.txt
+AgentTranslation\dotabyss-translation-main\translations\novels\**\ja.json
 ```
 
-Nếu không có, ghi lỗi vào QA log và không tạo file rỗng.
+Phân loại:
 
-### Bước 2 — Copy sang output VI
+| Điều kiện | Trạng thái |
+|---|---|
+| Có `ja.json`, chưa có `vi.json` | `PENDING` |
+| Có `vi.json`, chưa có kết quả QA | `NEEDS_QA` |
+| `vi.json` lệch key, lỗi tag hoặc còn lỗi dịch blocker | `NEEDS_FIX` |
+| Đang xử lý trong batch | `IN_PROGRESS` |
+| Đã qua Structural QA và Linguistic QA | `COMPLETED` |
+| Thiếu dữ liệu bắt buộc | `BLOCKED` |
 
-Copy nguyên file sang:
+Ưu tiên xử lý:
 
 ```text
-AgentTranslation\Translation\vi\RedirectedResources\assets\unnamed_assetbundle\evs_10200010101.txt
+NEEDS_FIX -> NEEDS_QA -> PENDING -> BLOCKED
 ```
 
-Nếu file VI đã tồn tại:
+### Bước 2 - Đọc dữ liệu scene
 
-- không ghi đè mù quáng;
-- tạo backup hoặc diff;
-- chỉ cập nhật các field chưa dịch hoặc được yêu cầu dịch lại.
+Đọc `ja.json` toàn bộ. Nếu có `en.json`, chỉ dùng làm tham khảo. Nếu có `vi.json`, parse và so cấu trúc với `ja.json` trước khi quyết định sửa.
 
-### Bước 3 — Tìm scene tương ứng trong `novels`
+Không dịch từng key cô lập. Phải xác định:
 
-Tìm folder hoặc file có tên tương ứng:
+- scene/event;
+- thứ tự hội thoại;
+- người nói/người nghe nếu suy ra được;
+- tag, placeholder và escape sequence;
+- cụm thoại cần giữ liền ngữ cảnh.
 
-```text
-evs_10200010101
-```
+### Bước 3 - Tạo semantic chunks
 
-Dùng tên file không có `.txt` làm khóa tra cứu. Nếu có nhiều kết quả, dùng nội dung EN và ID để phân giải.
+Chia scene thành các chunk theo mạch nghĩa:
 
-### Bước 4 — Xây mapping JP–EN
+- không cắt ngang đoạn hội thoại liên tục;
+- giữ 5-10 dòng ngữ cảnh trước/sau khi cần;
+- mỗi chunk có danh sách key nguồn rõ ràng;
+- mỗi chunk có glossary và quy tắc xưng hô liên quan.
 
-Đọc nội dung JP và EN trong scene `novels`, tạo mapping:
+Sub-agent hoặc batch dịch chỉ được ghi partial output riêng. Không cho nhiều tiến trình cùng sửa trực tiếp `vi.json`.
 
-```text
-JP source -> EN reference
-```
+### Bước 4 - Dịch
 
-Mapping phải giữ thứ tự, speaker và context. Không chỉ khớp bằng một câu rời nếu cùng câu EN xuất hiện nhiều lần.
+Nguồn chính là `ja.json`. Bản dịch phải:
 
-### Bước 5 — Đối chiếu EN
+- giữ nguyên key JSON;
+- giữ nguyên tag như `<br>`, `<size=...>`, placeholder, escape sequence;
+- giữ đúng sắc thái, quan hệ và mức thân mật;
+- dùng `Chỉ Huy` cho Commander;
+- giữ tên riêng theo glossary;
+- không thêm giải thích ngoài nội dung game.
 
-Với từng field EN trong asset bundle:
+### Bước 5 - Merge
 
-1. chuẩn hóa chỉ để so khớp tạm thời, không sửa file;
-2. tìm câu EN tương ứng trong mapping của `novels`;
-3. ưu tiên exact match;
-4. nếu không exact match, dùng context, speaker, ID và vị trí;
-5. không fuzzy-replace khi có nhiều ứng viên ngang nhau;
-6. nếu chưa chắc chắn, giữ nguyên EN và ghi `UNMATCHED`.
+Agent chính merge các partial output theo đúng key path của `ja.json`. Output staging phải có đúng cùng tập key và thứ tự key với nguồn.
 
-### Bước 6 — Dịch JP sang VI
+Không ghi `vi.json` cuối nếu:
 
-Khi EN asset bundle đã khớp với EN trong `novels`, lấy JP tương ứng làm nguồn chính để dịch sang VI. EN chỉ dùng để đối chiếu và giải nghĩa phụ.
+- thiếu key;
+- thừa key;
+- key sai thứ tự;
+- JSON parse lỗi;
+- tag/placeholder bị mất hoặc đổi;
+- còn tiếng Nhật sót không chủ ý;
+- có mục bị đánh dấu `[[CẦN NGỮ CẢNH]]`.
 
-Áp dụng:
+### Bước 6 - QA
 
-- phong cách RPG/visual novel;
-- glossary;
-- character registry;
-- xưng hô;
-- lore;
-- quy tắc H-18;
-- quy tắc dấu phẩy.
+Chạy Structural QA trước Linguistic QA:
 
-### Bước 7 — Thay EN bằng VI
+1. Parse `ja.json` và `vi.json`.
+2. So tập key và thứ tự key.
+3. So loại dữ liệu.
+4. So tag, placeholder và escape sequence.
+5. Quét tiếng Nhật/CJK sót trong value bản dịch.
+6. Kiểm tra xưng hô, thuật ngữ, giọng nhân vật và độ tự nhiên.
 
-Chỉ thay field EN đã khớp bằng bản VI. Giữ nguyên:
+Nếu có lỗi, sửa theo key cụ thể rồi chạy lại QA.
 
-- record type;
-- tên nhân vật;
-- scene/line ID;
-- voice ID;
-- character ID;
-- tag;
-- placeholder;
-- delimiter;
-- thứ tự dòng.
+### Bước 7 - Cập nhật tiến trình
 
-Trong field tiếng Việt, mọi dấu phẩy ngắt câu phải viết là:
+Sau khi QA hoàn tất, cập nhật `TRANSLATION_PROGRESS_VI.md`:
 
-```text
-‚
-```
+- `last_updated`;
+- `current_batch`;
+- `next_pending_ids` nếu đã chọn batch mới;
+- thống kê scan nếu vừa rà soát lại;
+- trạng thái scene nếu có bảng trạng thái chi tiết.
 
-Không dùng dấu phẩy ASCII `,` bên trong lời dịch.
+Không đánh dấu `COMPLETED` chỉ vì file `vi.json` tồn tại.
 
-### Bước 8 — QA
+## Quy tắc dùng asset `.txt` cũ
 
-Kiểm tra:
+Asset `.txt` cũ được phép dùng để:
 
-- file EN và VI có cùng số dòng;
-- từng dòng có cùng số delimiter ASCII `,`;
-- ID và key không đổi;
-- tất cả tag/placeholder còn nguyên;
-- các EN đã khớp được thay bằng VI;
-- EN chưa khớp vẫn được giữ và có log;
-- không có dấu phẩy ASCII mới trong field VI;
-- dấu `‚` không thay nhầm delimiter.
+- tham khảo bản dịch đã từng có;
+- đối chiếu thuật ngữ;
+- lấy ví dụ giọng văn;
+- tạo translation memory.
 
-## Trạng thái mapping
+Asset `.txt` không được dùng để:
 
-Mỗi dòng phải có một trạng thái:
-
-- `EXACT`: EN asset = EN novel.
-- `CONTEXT_MATCH`: khớp nhờ context/ID/speaker.
-- `UNMATCHED`: chưa tìm thấy.
-- `AMBIGUOUS`: có nhiều ứng viên.
-- `TRANSLATED`: đã điền VI và qua QA.
-- `REVIEW`: cần người dùng kiểm tra.
-
-Không tự đánh dấu `TRANSLATED` cho `UNMATCHED` hoặc `AMBIGUOUS`.
-
-## Bảo vệ tool và dữ liệu
-
-RedirectedResources được đặt trong `AgentTranslation` để tách khỏi thư mục game đang chạy. Hermes phải:
-
-- chỉ thao tác trong `AgentTranslation`;
-- không truy cập hoặc sửa trực tiếp thư mục cài game thật nếu chưa được phép;
-- dùng đường dẫn tương đối;
-- không ghi đè file nguồn EN;
-- không xóa file VI cũ;
-- tạo diff trước khi thay hàng loạt.
+- bỏ qua một `ja.json`;
+- ghi đè `vi.json`;
+- ưu tiên hơn nguyên văn Nhật;
+- làm output cuối của workflow hiện hành;
+- chạy lại pipeline cũ nếu người dùng không yêu cầu.

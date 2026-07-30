@@ -19,12 +19,15 @@ Dùng skill này để dịch nội dung game Dot Abyss từ tiếng Nhật ho�
 
 Tên riêng của nhân vật được giữ nguyên theo glossary của dự án. Nhân vật chính là nam, giữ vai trò **Commander**, dịch thống nhất là **Chỉ Huy**. Các nhân vật có lời thoại còn lại mặc định là nữ, trừ khi dữ liệu dự án chứng minh khác.
 
+Trong dự án AgentTranslation, workflow mặc định hiện hành là `ja.json -> semantic chunks -> vi.json`. Workflow asset `.txt` cũ đã được lưu trữ và chỉ dùng làm tài liệu tham khảo nếu người dùng không yêu cầu rõ ràng.
+
 ## When to Use
 
 Kích hoạt skill khi người dùng yêu cầu:
 
 - Dịch cốt truyện, sự kiện, hội thoại, mô tả hoặc cảnh H-18 của Dot Abyss.
 - Dịch file trong thư mục BepInEx Translation hoặc asset text tương tự.
+- Dịch hoặc QA `dotabyss-translation-main/translations/novels/**/ja.json` thành `vi.json`.
 - Kiểm tra, hiệu đính hoặc đồng bộ cách xưng hô trong bản dịch.
 - Nghiên cứu nhân vật trên GameWith để cải thiện giọng văn và quan hệ nhân vật.
 
@@ -32,16 +35,17 @@ Kích hoạt skill khi người dùng yêu cầu:
 
 Trước khi dịch, đọc các tài liệu sau theo thứ tự:
 
-1. `${HERMES_SKILL_DIR}/docs/01-translation-workflow.md`
-2. `${HERMES_SKILL_DIR}/docs/02-vietnamese-style-guide.md`
-3. `${HERMES_SKILL_DIR}/docs/03-character-addressing.md`
-4. `${HERMES_SKILL_DIR}/docs/04-file-format-and-tags.md`
-5. `${HERMES_SKILL_DIR}/docs/05-wiki-research.md`
-6. `${HERMES_SKILL_DIR}/docs/06-h18-scenes.md`
-7. `${HERMES_SKILL_DIR}/docs/07-quality-assurance.md`
-8. `${HERMES_SKILL_DIR}/docs/08-nemotron-free-workflow.md`
-9. `${HERMES_SKILL_DIR}/docs/09-project-folder-pipeline.md`
-10. `${HERMES_SKILL_DIR}/docs/10-start-translation-prompts.md`
+1. `AgentTranslation/TRANSLATION_PROGRESS_VI.md` nếu file tồn tại trong repository. Frontmatter của file này là source of truth cho workflow đang hoạt động.
+2. `${HERMES_SKILL_DIR}/docs/01-translation-workflow.md`
+3. `${HERMES_SKILL_DIR}/docs/02-vietnamese-style-guide.md`
+4. `${HERMES_SKILL_DIR}/docs/03-character-addressing.md`
+5. `${HERMES_SKILL_DIR}/docs/04-file-format-and-tags.md`
+6. `${HERMES_SKILL_DIR}/docs/05-wiki-research.md`
+7. `${HERMES_SKILL_DIR}/docs/06-h18-scenes.md`
+8. `${HERMES_SKILL_DIR}/docs/07-quality-assurance.md`
+9. `${HERMES_SKILL_DIR}/docs/08-nemotron-free-workflow.md`
+10. `${HERMES_SKILL_DIR}/docs/09-project-folder-pipeline.md`
+11. `${HERMES_SKILL_DIR}/docs/10-start-translation-prompts.md`
 
 Chỉ đọc thêm template hoặc ví dụ khi cần. Không bỏ qua tài liệu định dạng file.
 
@@ -59,19 +63,20 @@ Chỉ đọc thêm template hoặc ví dụ khi cần. Không bỏ qua tài li�
 10. Với nội dung H-18, dịch trung thành về sắc thái và mức độ trực diện; không tự làm thô hơn, không tự làm nhẹ đi.
 11. Với dự án AgentTranslation, dùng đường dẫn tương đối, không ghi ổ đĩa như `E:` hoặc `D:`:
     - `AgentTranslation\dotabyss-translation-main\translations\novels`
-    - `AgentTranslation\Translation\en\RedirectedResources\assets\unnamed_assetbundle`
-    - `AgentTranslation\Translation\vi\RedirectedResources\assets\unnamed_assetbundle`
-12. Thư mục `novels` là nguồn đối chiếu JP–EN; asset bundle EN là nguồn để bắt đúng chuỗi EN; asset bundle VI là output cuối.
-
-13. Chỉ xử lý nội dung tình dục khi nhân vật được xác định rõ là người trưởng thành. Nếu tuổi không rõ hoặc có dấu hiệu vị thành niên, dừng phần đó và báo người dùng.
-14. Khi thiếu ngữ cảnh ảnh hưởng đến xưng hô, đánh dấu `[[CẦN NGỮ CẢNH]]` trong bản nháp hoặc ghi vào QA log; không đoán chắc chắn.
+    - `AgentTranslation\dotabyss-translation-main\translations\novels\<scene_id>\ja.json`
+    - `AgentTranslation\dotabyss-translation-main\translations\novels\<scene_id>\vi.json`
+12. Trong workflow hiện hành, `vi.json` cùng thư mục với `ja.json` là output cuối. Asset bundle `.txt` trong `Translation\vi\RedirectedResources\assets\unnamed_assetbundle` là output lịch sử, chỉ dùng tham khảo.
+13. Không tạo, copy hoặc chỉnh asset `.txt` khi đang chạy workflow hiện hành, trừ khi người dùng yêu cầu rõ ràng workflow cũ.
+14. Chỉ xử lý nội dung tình dục khi nhân vật được xác định rõ là người trưởng thành. Nếu tuổi không rõ hoặc có dấu hiệu vị thành niên, dừng phần đó và báo người dùng.
+15. Khi thiếu ngữ cảnh ảnh hưởng đến xưng hô, đánh dấu `[[CẦN NGỮ CẢNH]]` trong bản nháp hoặc ghi vào QA log; không đoán chắc chắn.
 
 ## Translation Procedure
 
 1. **Khảo sát đầu vào**
-   - Liệt kê file, định dạng, encoding, newline và delimiter.
-   - Xác định field nào được phép dịch.
-   - Hoàn tất khi có manifest file và quy tắc cấu trúc rõ ràng.
+   - Đọc `TRANSLATION_PROGRESS_VI.md` và xác nhận `active_workflow.status: ACTIVE`.
+   - Chọn scene theo thứ tự `NEEDS_FIX -> NEEDS_QA -> PENDING -> BLOCKED`.
+   - Đọc `ja.json`; nếu đã có `vi.json`, parse và so key trước khi sửa.
+   - Hoàn tất khi có manifest scene, key list và quy tắc QA rõ ràng.
 
 2. **Nạp ngữ cảnh**
    - Đọc glossary, character registry, các dòng trước/sau và bản dịch cũ nếu có.
@@ -83,16 +88,18 @@ Chỉ đọc thêm template hoặc ví dụ khi cần. Không bỏ qua tài li�
    - Hoàn tất khi mọi kết luận dùng để dịch đều có nguồn hoặc được đánh dấu là suy luận.
 
 4. **Dịch theo lô nhỏ**
+   - Chia `ja.json` thành semantic chunks, không cắt ngang mạch hội thoại liên tục.
    - Áp dụng glossary và addressing matrix.
    - Giữ nguyên mọi thành phần kỹ thuật.
-   - Hoàn tất khi số dòng đầu ra bằng số dòng đầu vào và mọi field không dịch vẫn byte-equivalent nếu có thể.
+   - Dịch vào partial/staging theo key path; không cho nhiều sub-agent cùng sửa trực tiếp `vi.json`.
+   - Hoàn tất khi mọi key nguồn có bản dịch staging tương ứng.
 
 5. **Tự kiểm tra**
    - Thực hiện structural QA, linguistic QA, character voice QA và lore QA.
    - Hoàn tất khi không còn lỗi blocker trong checklist.
 
 6. **Ghi kết quả**
-   - Ghi vào staging/output hoặc patch theo yêu cầu.
+   - Merge partial output và ghi `vi.json` cuối cùng trong cùng thư mục scene.
    - Tạo diff và summary; không ghi đè nguồn ngoài phạm vi được cho phép.
    - Hoàn tất khi mọi file sửa đổi được liệt kê và có thể khôi phục.
 
