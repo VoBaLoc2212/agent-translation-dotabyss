@@ -31,6 +31,23 @@ Kích hoạt skill khi người dùng yêu cầu:
 - Kiểm tra, hiệu đính hoặc đồng bộ cách xưng hô trong bản dịch.
 - Nghiên cứu nhân vật trên GameWith để cải thiện giọng văn và quan hệ nhân vật.
 
+## JSON Localization Mode
+
+Kích hoạt mode này khi input là locale JSON như `ja.json` và output cần tạo là `vi.json` có cấu trúc giống hệt.
+
+Mode này không dùng pipeline asset-bundle JP–EN matching, trừ khi người dùng yêu cầu rõ ràng dùng nó làm ngữ cảnh bổ sung.
+
+Workflow:
+
+1. Flatten các string có thể dịch thành record theo JSON path.
+2. Gom record theo ngữ cảnh semantic.
+3. Dịch từng chunk file riêng qua sub-agent.
+4. Chỉ parent orchestrator được merge kết quả.
+5. Validate key path, value type, placeholder và tag.
+6. Chạy linguistic QA độc lập.
+7. Áp dụng patch có mục tiêu.
+8. Chỉ ghi `vi.json` sau khi toàn bộ structural blocker đã được xử lý.
+
 ## Mandatory Reading Order
 
 Trước khi dịch, đọc các tài liệu sau theo thứ tự:
