@@ -10,11 +10,11 @@ Ngày rà soát: 2026-07-24
 ## Tổng quan
 
 - Assetbundle đã dịch: 165 file `.txt`.
-- Novel đã tạo `vi.json`: 32 file.
+- Novel đã tạo `vi.json`: 82 file.
 - Trùng giữa hai nguồn: 20 ID.
 - Chỉ có trong assetbundle: 145 ID.
-- Chỉ có trong novel `vi.json`: 12 ID.
-- Tổng ID đã có dấu hiệu dịch, tính duy nhất theo tên file/thư mục: 177 ID.
+- Chỉ có trong novel `vi.json`: 62 ID.
+- Tổng ID đã có dấu hiệu dịch, tính duy nhất theo tên file/thư mục: 227 ID.
 
 ## Lưu ý về file `vi.json` nghi vấn
 
@@ -246,7 +246,45 @@ Ngoài nhóm trên, còn nhiều value dùng dấu câu full-width kiểu CJK nh
 - `hmn_10010100001/vi.json`
 - `hmn_10010100002/vi.json`
 - `hmn_10010100003/vi.json`
+- `hmn_10020100001/vi.json`
+- `hmn_10020100002/vi.json`
+- `hmn_10020100003/vi.json`
 - `hmn_10500100001/vi.json`
+- `hmn_10500100002/vi.json`
+- `hmn_10500100003/vi.json`
+- `hmn_10510100001/vi.json`
+- `hmn_10510100002/vi.json`
+- `hmn_10510100003/vi.json`
+- `hmn_10520100001/vi.json`
+- `hmn_10520100002/vi.json`
+- `hmn_10520100003/vi.json`
+- `hmn_10530100001/vi.json`
+- `hmn_10530100002/vi.json`
+- `hmn_10530100003/vi.json`
+- `hmn_10540100001/vi.json`
+- `hmn_10540100002/vi.json`
+- `hmn_10540100003/vi.json`
+- `hmn_10550100001/vi.json`
+- `hmn_10550100002/vi.json`
+- `hmn_10550100003/vi.json`
+- `hmn_10580100001/vi.json`
+- `hmn_10580100002/vi.json`
+- `hmn_10580100003/vi.json`
+- `hmn_10590100001/vi.json`
+- `hmn_10590100002/vi.json`
+- `hmn_10590100003/vi.json`
+- `hmn_10600100001/vi.json`
+- `hmn_10600100002/vi.json`
+- `hmn_10610100001/vi.json`
+- `hmn_10610100002/vi.json`
+- `hmn_10610100003/vi.json`
+- `hmn_10620100001/vi.json`
+- `hmn_10620100002/vi.json`
+- `hmn_10620100003/vi.json`
+- `hmn_10630100001/vi.json`
+- `hmn_10630100002/vi.json`
+- `hmn_10630100003/vi.json`
+- `hmn_10640100003/vi.json`
 - `hmn_10560100001/vi.json`
 - `hmn_10560100002/vi.json`
 - `hmn_10560100003/vi.json`
