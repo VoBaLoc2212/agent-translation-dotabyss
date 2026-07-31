@@ -1,0 +1,696 @@
+{
+  "schema_version": 1,
+  "default_policy": "REFERENCE_ONLY",
+  "entries": [
+    {
+      "path": "AGENTWORKING/analyze_asset.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100001.txt"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Legacy V1 by naming/purpose; may target asset TXT or JP/EN matching."
+    },
+    {
+      "path": "AGENTWORKING/analyze_en_asset.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10440100001.txt"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Legacy V1 by naming/purpose; may target asset TXT or JP/EN matching."
+    },
+    {
+      "path": "AGENTWORKING/analyze_fields.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10440100001.txt"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/build_complete_vi_json.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100001.txt",
+        "E:/AgentTranslation/Translation/vi/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100001.txt",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/en.json",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/ja.json"
+      ],
+      "writes": [
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/vi.json"
+      ],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/build_final_vi.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/build_final_vi_v2.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10440100001.txt"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/build_final_vi_v3.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10440100001.txt"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/build_final_vi_v4.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10440100001.txt"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/build_hmn_10500100001.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Scene-specific one-off historical tool; never run automatically."
+    },
+    {
+      "path": "AGENTWORKING/build_hmn_10500100002.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100002.txt",
+        "E:/AgentTranslation/Translation/vi/RedirectedResources/assets/unnamed_assetbundle"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Scene-specific one-off historical tool; never run automatically."
+    },
+    {
+      "path": "AGENTWORKING/build_mapping.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100001.txt",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/en.json",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/build_translate_hmn_10500100001.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100001.txt",
+        "E:/AgentTranslation/Translation/vi/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100001.txt",
+        "E:/AgentTranslation/dotabyss-rpg-vn-translator/work/verify_asset_translation.py",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/en.json",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/ja.json",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/vi.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Scene-specific one-off historical tool; never run automatically."
+    },
+    {
+      "path": "AGENTWORKING/build_translations.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10440100001.txt",
+        "dotabyss-translation-main/translations/novels/hmn_10440100001/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/build_vi.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10440100001.txt",
+        "translations_vi.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/build_vi_asset.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100002.txt",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100002/ja.json",
+        "E:/AgentTranslation/translate_hmn10500100002.py"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Legacy V1 by naming/purpose; may target asset TXT or JP/EN matching."
+    },
+    {
+      "path": "AGENTWORKING/build_vi_complete.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/build_vi_final.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100002.txt",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100002/en.json",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100002/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/build_vi_hmn_105001.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Scene-specific one-off historical tool; never run automatically."
+    },
+    {
+      "path": "AGENTWORKING/build_vi_json.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100001.txt",
+        "E:/AgentTranslation/Translation/vi/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100001.txt",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/en.json",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/ja.json"
+      ],
+      "writes": [
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/vi.json"
+      ],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/build_vi_positional.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100002.txt",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100002/en.json",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100002/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/check_asset.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100002.txt",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100002/en.json",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100002/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Legacy V1 by naming/purpose; may target asset TXT or JP/EN matching."
+    },
+    {
+      "path": "AGENTWORKING/check_asset2.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100002.txt",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100002/en.json",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100002/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Legacy V1 by naming/purpose; may target asset TXT or JP/EN matching."
+    },
+    {
+      "path": "AGENTWORKING/check_br.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/check_br_counts.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10440100001.txt",
+        "dotabyss-translation-main/translations/novels/hmn_10440100001/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/check_issues.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/check_ja.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "dotabyss-translation-main/translations/novels/hmn_10440100001/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/check_ja_en.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100002/en.json",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100002/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/check_json.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100002/en.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/check_lines.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100001.txt"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/check_match.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/check_missing.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100001.txt",
+        "E:/AgentTranslation/build_vi_complete.py"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/check_msg.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100002.txt"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/check_tags.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100001.txt",
+        "E:/AgentTranslation/Translation/vi/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100001.txt"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/count_records.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100001.txt"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/count_vi.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/build_vi_complete.py"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/debug_json.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100002/en.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/enumerate_text.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100002.txt"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/extract_asset_texts.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100002.txt"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Legacy V1 by naming/purpose; may target asset TXT or JP/EN matching."
+    },
+    {
+      "path": "AGENTWORKING/extract_mappings.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/en.json",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/final_build.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/match_jp.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100001.txt",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/en.json",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Legacy V1 by naming/purpose; may target asset TXT or JP/EN matching."
+    },
+    {
+      "path": "AGENTWORKING/match_texts.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10440100001.txt",
+        "dotabyss-translation-main/translations/novels/hmn_10440100001/en.json",
+        "dotabyss-translation-main/translations/novels/hmn_10440100001/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/parse_jp.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100002/en.json",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100002/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/translate_asset.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10440100001.txt",
+        "dotabyss-translation-main/translations/novels/hmn_10440100001/en.json",
+        "dotabyss-translation-main/translations/novels/hmn_10440100001/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Legacy V1 by naming/purpose; may target asset TXT or JP/EN matching."
+    },
+    {
+      "path": "AGENTWORKING/translate_asset_v2.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10440100001.txt",
+        "dotabyss-translation-main/translations/novels/hmn_10440100001/en.json",
+        "dotabyss-translation-main/translations/novels/hmn_10440100001/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Legacy V1 by naming/purpose; may target asset TXT or JP/EN matching."
+    },
+    {
+      "path": "AGENTWORKING/translate_asset_v3.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10440100001.txt",
+        "dotabyss-translation-main/translations/novels/hmn_10440100001/en.json",
+        "dotabyss-translation-main/translations/novels/hmn_10440100001/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Legacy V1 by naming/purpose; may target asset TXT or JP/EN matching."
+    },
+    {
+      "path": "AGENTWORKING/translate_asset_v4.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10440100001.txt",
+        "dotabyss-translation-main/translations/novels/hmn_10440100001/en.json",
+        "dotabyss-translation-main/translations/novels/hmn_10440100001/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Legacy V1 by naming/purpose; may target asset TXT or JP/EN matching."
+    },
+    {
+      "path": "AGENTWORKING/translate_final.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10440100001.txt",
+        "dotabyss-translation-main/translations/novels/hmn_10440100001/en.json",
+        "dotabyss-translation-main/translations/novels/hmn_10440100001/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/translate_final_v2.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10440100001.txt",
+        "dotabyss-translation-main/translations/novels/hmn_10440100001/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/translate_full.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/translate_full2.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/translate_fuzzy.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/translate_hmn10500100002.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100002/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Scene-specific one-off historical tool; never run automatically."
+    },
+    {
+      "path": "AGENTWORKING/translate_hmn105002.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Scene-specific one-off historical tool; never run automatically."
+    },
+    {
+      "path": "AGENTWORKING/translate_hmn_10500100001.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100001.txt",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/en.json",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Scene-specific one-off historical tool; never run automatically."
+    },
+    {
+      "path": "AGENTWORKING/translate_hmn_10500100001_fixed.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100001.txt",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/en.json",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/ja.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Scene-specific one-off historical tool; never run automatically."
+    },
+    {
+      "path": "AGENTWORKING/translate_with_vi_json.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [
+        "E:/AgentTranslation/Translation/en/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100001.txt",
+        "E:/AgentTranslation/Translation/vi/RedirectedResources/assets/unnamed_assetbundle/hmn_10500100001.txt",
+        "E:/AgentTranslation/dotabyss-rpg-vn-translator/work/verify_asset_translation.py",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/en.json",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/ja.json",
+        "E:/AgentTranslation/dotabyss-translation-main/translations/novels/hmn_10500100001/vi.json"
+      ],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/translation_dict.py",
+      "classification": "LEGACY_V1",
+      "probable_purpose": "Historical/one-off translation, matching, build, audit, or debugging script.",
+      "reads": [],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/translations_vi.json",
+      "classification": "HISTORICAL_OUTPUT",
+      "probable_purpose": "Historical data or one-off output retained for reference.",
+      "reads": [],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    },
+    {
+      "path": "AGENTWORKING/work_pairs.json",
+      "classification": "HISTORICAL_OUTPUT",
+      "probable_purpose": "Historical data or one-off output retained for reference.",
+      "reads": [],
+      "writes": [],
+      "safe_to_run_automatically": false,
+      "notes": "Do not run automatically."
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+name: VI Pipeline V2
+
+on:
+  push:
+    paths:
+      - "dotabyss-translation-main/tools/vi_pipeline/**"
+      - "dotabyss-translation-main/tests/vi_pipeline/**"
+      - ".github/workflows/vi-pipeline.yml"
+  pull_request:
+    paths:
+      - "dotabyss-translation-main/tools/vi_pipeline/**"
+      - "dotabyss-translation-main/tests/vi_pipeline/**"
+      - ".github/workflows/vi-pipeline.yml"
+
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile pipeline
+        run: python -m compileall -q dotabyss-translation-main/tools/vi_pipeline
+      - name: Unit tests
+        run: python -m unittest discover -s dotabyss-translation-main/tests/vi_pipeline -p "test_*.py"
+      - name: Structural baseline audit (read-only)
+        run: >-
+          python dotabyss-translation-main/tools/vi_pipeline/cli.py audit
+          --no-progress-update
+          --json-report "${RUNNER_TEMP}/vi-inventory.json"
+
+# Baseline mode permits historical NEEDS_QA/NEEDS_FIX scenes while requiring
+# the pipeline and fixtures to execute successfully. Strict mode can later add
+# a policy gate over the generated inventory after the baseline is remediated.

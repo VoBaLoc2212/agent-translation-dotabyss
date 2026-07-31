@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# V2 runtime work products
+dotabyss-translation-main/work/vi_pipeline/
+
+# Atomic-write and runtime backups
+*.tmp
+*.bak
+*.backup
+*.vi_pipeline_backup.*
+
+# Local environments and secrets
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# OS/editor
+.DS_Store
+Thumbs.db
+*.swp

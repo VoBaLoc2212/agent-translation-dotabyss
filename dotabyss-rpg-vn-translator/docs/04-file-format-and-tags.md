@@ -1,83 +1,33 @@
 # 04. Định dạng file, tag và placeholder
 
-## Nguyên tắc tuyệt đối
+## Phạm vi hiện hành: JSON của workflow V2
 
-Phần kỹ thuật là bất biến. Chỉ dịch field văn bản đã xác định.
-
-Ví dụ dạng dòng:
+Nguồn và output V2:
 
 ```text
-message,CHARACTER_NAME,DIALOGUE,SCENE_ID,VOICE_ID,CHARACTER_ID
+dotabyss-translation-main/translations/novels/<scene_id>/ja.json
+dotabyss-translation-main/translations/novels/<scene_id>/vi.json
 ```
 
-Thông thường chỉ `DIALOGUE` được dịch. Tên nhân vật có thể giữ nguyên hoặc được xử lý theo mapping riêng; ID và key không được đổi.
+Phần kỹ thuật là bất biến. **Không dịch key JSON; chỉ dịch string value được xác định là văn bản hiển thị.**
 
-## Delimiter và dấu phẩy
+## Bất biến cấu trúc JSON
 
-Trước khi dịch phải xác định file có quote field hay không.
+`vi.json` phải bảo toàn so với `ja.json`:
 
-### Quy tắc bắt buộc của dự án
+- toàn bộ key và key path;
+- thứ tự key khi pipeline yêu cầu so thứ tự;
+- cấu trúc object và array;
+- thứ tự và độ dài array;
+- kiểu value;
+- number, boolean và null;
+- key/ID kỹ thuật nằm trong value nếu đã được xác định là bất biến.
 
-Trong các file asset bundle hiện tại, dấu phẩy ASCII `,` được dùng để phân tách field. Vì vậy:
+Không quét tiếng Nhật trên toàn file để kết luận lỗi: key tiếng Nhật là hợp lệ và phải giữ nguyên. Chỉ quét phần **value bản dịch**, sau đó review thủ công các trường hợp tên riêng, tiếng tượng thanh hoặc nội dung được chủ ý giữ lại.
 
-- **Dấu phẩy delimiter giữa các field phải được giữ nguyên tuyệt đối.**
-- **Dấu phẩy cần xuất hiện bên trong câu tiếng Việt phải đổi thành dấu `‚` (U+201A).**
-- Không thay delimiter `,` thành `‚`.
-- Không dùng ký tự `，` full-width thay cho quy tắc này.
-- Không tự đổi toàn bộ file bằng Find/Replace mù quáng.
-- Chỉ thay dấu phẩy thuộc nội dung field được dịch.
+## Tag và placeholder
 
-Ví dụ nguồn:
-
-```text
-message,A,そうね、でも急ぎましょう,100,voice_01,chara_01
-```
-
-Bản dịch đúng:
-
-```text
-message,A,Ừ‚ nhưng chúng ta phải nhanh lên,100,voice_01,chara_01
-```
-
-Trong ví dụ trên:
-
-- năm dấu phẩy ASCII `,` vẫn là delimiter;
-- dấu ngắt câu trong lời thoại được viết bằng `‚`.
-
-### Nếu file là CSV có quote
-
-Nếu một loại file khác được xác nhận là CSV chuẩn có quote field, có thể giữ dấu phẩy ASCII bên trong field theo chuẩn CSV. Tuy nhiên, **đối với pipeline RedirectedResources của dự án này, mặc định vẫn áp dụng quy tắc `,` delimiter và `‚` trong lời dịch**, trừ khi người dùng xác nhận parser khác.
-
-### Kiểm tra sau dịch
-
-Sau mỗi dòng:
-
-1. Đếm số delimiter ASCII `,`.
-2. So sánh với dòng nguồn.
-3. Kiểm tra không có dấu phẩy ASCII mới trong field tiếng Việt.
-4. Kiểm tra ký tự `‚` chỉ xuất hiện trong field dịch, không xuất hiện ở vị trí delimiter.
-
-Không coi file “trông giống CSV” là bằng chứng parser hỗ trợ CSV chuẩn.
-
-## Thành phần phải giữ nguyên
-
-- `message`, key hoặc loại record;
-- scene ID;
-- line ID;
-- voice ID;
-- character ID;
-- asset key;
-- đường dẫn;
-- placeholder;
-- tag;
-- escape sequence;
-- mã màu;
-- biến nội suy;
-- thứ tự field.
-
-## Tag thường gặp
-
-Giữ nguyên cú pháp chính xác:
+Giữ nguyên chính xác số lượng và cú pháp của các thành phần như:
 
 ```text
 <br>
@@ -88,26 +38,12 @@ Giữ nguyên cú pháp chính xác:
 <color=...>
 <b>
 <i>
-```
-
-Không:
-
-- dịch tên tag;
-- đổi `=` thành `\=` hoặc ngược lại nếu nguồn không đổi;
-- thêm khoảng trắng vào tag;
-- tự đóng/mở tag;
-- di chuyển tag qua đoạn văn nếu chưa kiểm tra hiệu ứng.
-
-## Placeholder thường gặp
-
-Giữ nguyên:
-
-```text
+<user>
 %s
 %d
 {0}
-{1}
 {name}
+{{variable}}
 ${variable}
 \n
 \r\n
@@ -115,28 +51,49 @@ ${variable}
 %%
 ```
 
-Kiểm tra số lần xuất hiện trước và sau dịch. Placeholder có thể đổi vị trí để đúng ngữ pháp tiếng Việt nếu engine hỗ trợ positional placeholders; nếu không chắc, giữ thứ tự.
+Không dịch tên tag, tự thêm/bớt tag, đổi `=` và `\=`, hoặc sửa escape để file “đẹp hơn”. Placeholder chỉ được đổi vị trí khi ngữ pháp bắt buộc **và** cơ chế placeholder đã được xác nhận hỗ trợ; nếu chưa chắc, giữ nguyên thứ tự và ghi QA note.
 
-## Encoding và newline
+## Escape và xuống dòng
 
-- Giữ encoding gốc khi có thể.
-- Không tự thêm hoặc xóa BOM.
-- Giữ CRLF/LF theo nguồn.
-- Không normalize Unicode nếu engine nhạy.
-- Không đổi ký tự full-width hoặc escape khi chưa hiểu parser.
+Phân biệt:
 
-## Kiểm tra cấu trúc tối thiểu
+- newline thật trong file;
+- chuỗi escape JSON như `\n`;
+- tag hiển thị như `<br>`.
 
-Với mỗi file:
+Không tự chuyển đổi giữa ba dạng này. Khi serialize, phải dùng JSON serializer và kiểm tra parse lại; không ghép JSON bằng thao tác thay chuỗi mù quáng.
 
-1. số dòng trước = số dòng sau;
-2. số field từng dòng trước = sau;
-3. tập ID trước = sau;
-4. tổng số tag theo loại trước = sau;
-5. tổng số placeholder trước = sau;
-6. không có dòng rỗng mới ngoài dự kiến;
-7. số dấu phẩy delimiter ASCII `,` trên từng dòng không đổi;
-8. không có dấu phẩy ASCII mới trong field tiếng Việt; dấu ngắt bằng phẩy trong lời dịch dùng `‚`;
-9. file có thể được parser của dự án đọc.
+## Encoding và thay đổi ngoài ý muốn
 
-Nếu một câu dịch cần dấu phẩy nhưng delimiter không cho phép, ưu tiên viết lại câu thay vì phá file.
+- Giữ UTF-8/BOM và newline theo quy ước hiện có khi có thể.
+- Không normalize Unicode trên toàn file.
+- Không tạo whitespace churn hoặc reorder key hàng loạt.
+- Diff cuối chỉ được thay đổi value thuộc phạm vi dịch.
+
+## Structural QA tối thiểu cho V2
+
+Với mỗi scene:
+
+1. `ja.json` và `vi.json` đều parse thành công.
+2. Key path và thứ tự key khớp hoàn toàn.
+3. Kiểu value, cấu trúc array và độ dài array không đổi.
+4. Tag, placeholder và escape sequence tương ứng được bảo toàn.
+5. Không thiếu, thừa, trùng hoặc rỗng value ngoài chủ ý có ghi log.
+6. Không còn marker nội bộ hoặc lời giải thích trong value.
+7. Không còn tiếng Nhật sót không chủ ý trong value.
+8. Diff không chạm key hoặc file ngoài phạm vi.
+
+Structural QA PASS không đồng nghĩa Linguistic QA PASS; scene phải vượt qua cả hai cổng.
+
+## Phụ lục lịch sử: asset TXT của V1
+
+> **ARCHIVED — chỉ áp dụng khi người dùng yêu cầu rõ workflow V1.** Nội dung phần này không phải quy tắc format mặc định của V2.
+
+Asset TXT V1 dùng dấu phẩy ASCII `,` làm delimiter mà không quote field. Khi xử lý V1:
+
+- giữ nguyên dấu phẩy delimiter;
+- đổi dấu phẩy trong lời dịch thành `‚` (U+201A);
+- so số delimiter từng dòng;
+- không dùng Find/Replace mù quáng.
+
+Quy tắc `,`/`‚` này **không áp dụng cho string value JSON của V2**. Trong V2, dùng dấu câu tiếng Việt tự nhiên và để JSON serializer escape nội dung đúng chuẩn.
