@@ -1,109 +1,76 @@
-# 08. Quy trình tối ưu cho Nemotron 3 Ultra bản miễn phí
+# 08. Ghi chú lịch sử/provider-specific: Nemotron 3 Ultra miễn phí
 
-Model mục tiêu:
+> **HISTORICAL / PROVIDER-SPECIFIC — không phải hợp đồng workflow V2.**
+>
+> Tài liệu này lưu kinh nghiệm vận hành endpoint `nvidia/nemotron-3-ultra-550b-a55b:free` tại thời điểm thử nghiệm. Tên model, khả năng endpoint, tham số sinh và giới hạn có thể thay đổi. V2 không phụ thuộc model/provider này; nếu nội dung ở đây mâu thuẫn với `TRANSLATION_PROGRESS_VI.md`, các docs V2 hoặc hợp đồng QA, quy tắc V2 được ưu tiên.
 
-```text
-nvidia/nemotron-3-ultra-550b-a55b:free
-```
+## Khi nào được tham khảo
 
-## Nguyên tắc vận hành
+Chỉ dùng khi provider thực tế là endpoint trên hoặc có hành vi tương tự. Không dùng tài liệu này để:
 
-Endpoint miễn phí có thể chậm, quá tải hoặc ngắt giữa lô. Quy trình phải có khả năng tiếp tục mà không dịch lại toàn bộ.
+- chọn workflow output;
+- hạ tiêu chuẩn QA;
+- quyết định scene `COMPLETED`;
+- ghi asset TXT V1;
+- thay thế semantic chunking dựa trên mạch nghĩa bằng giới hạn dòng cứng.
 
-## Kích thước lô
+## Kinh nghiệm vận hành lịch sử
 
-Khuyến nghị ban đầu:
+Endpoint miễn phí từng có thể chậm, quá tải hoặc ngắt giữa lô. Vì vậy request nên có khả năng tiếp tục mà không dịch lại dữ liệu đã xác minh.
+
+Các kích thước lô từng dùng để khởi điểm:
 
 - 20–40 dòng hội thoại thường;
 - 10–25 dòng lore;
-- 10–20 dòng H-18;
+- 10–20 dòng cảnh cần sắc thái cao;
 - giảm lô khi nhiều người nói hoặc nhiều tag.
 
-Không đưa hàng nghìn dòng vào một prompt chỉ vì context window cho phép. Mục tiêu là độ nhất quán và khả năng phục hồi, không phải dùng hết context.
+Đây chỉ là số liệu kinh nghiệm. Trong V2, ranh giới semantic chunk và an toàn merge quan trọng hơn số dòng.
 
-## Prompt contract
+## Prompt contract gợi ý cho provider này
 
-Mỗi request phải có thứ tự:
+Mỗi request có thể sắp theo thứ tự:
 
 1. vai trò;
-2. luật bất biến;
+2. luật bất biến JSON;
 3. context scene;
 4. character registry trích yếu;
 5. glossary liên quan;
-6. input;
-7. định dạng output bắt buộc;
+6. input với key path;
+7. định dạng partial output;
 8. checklist im lặng.
 
-Dòng cuối nên nhắc:
+Dòng chặn lan man từng hữu ích:
 
 ```text
 Chỉ xuất dữ liệu đã dịch đúng định dạng. Không giải thích, không dùng code fence.
 ```
 
-## Hai lượt xử lý
+Nếu response có giải thích hoặc sai schema, không merge vào output; chạy lại chunk hoặc chuyển provider.
 
-### Lượt 1 — Translation
+## Hai lượt và carry-over
 
-Dịch và giữ cấu trúc.
+- **Translation:** dịch chunk, giữ key path và thành phần kỹ thuật.
+- **Review:** đưa JP + VI + context vào lượt riêng, yêu cầu issue hoặc bản sửa có cấu trúc.
 
-### Lượt 2 — Review
+Batch mới chỉ cần mang phần ngữ cảnh liên quan, glossary/voice delta và unresolved items; không cần mang toàn bộ lịch sử chat.
 
-Đưa nguồn + bản dịch vào một request riêng, yêu cầu chỉ trả về các dòng cần sửa hoặc toàn batch đã sửa. Không yêu cầu model tự khen/chấm điểm chung chung.
-
-## Context carry-over
-
-Batch mới mang theo:
-
-- 5–10 dòng cuối batch trước;
-- glossary delta;
-- character voice delta;
-- scene summary tối đa 5 câu;
-- danh sách unresolved items.
-
-Không mang lại toàn bộ lịch sử chat nếu không cần.
-
-## Resume manifest
-
-Sau mỗi batch lưu:
+## Resume manifest lịch sử
 
 ```text
-file
-start_line
-end_line
-first_id
-last_id
+scene_id
+chunk_id
+key_paths
 status
-output_path
+partial_output_path
 qa_status
+provider
+model
 timestamp
 ```
 
-Khi lỗi mạng:
+Không đánh dấu chunk thành công trước khi response được parse và kiểm tra đủ key.
 
-- không dịch lại batch đã ghi thành công;
-- kiểm tra output có đủ dòng;
-- tiếp tục từ batch chưa hoàn tất;
-- không ghép hai response chưa xác minh.
+## Tham số sinh provider-specific
 
-## Cấu hình sinh
-
-Nếu provider/Hermes hỗ trợ:
-
-- temperature khoảng 0.2–0.4 cho bản dịch nhất quán;
-- tránh temperature cao trong file kỹ thuật;
-- giới hạn output đủ cho batch, không quá ngắn.
-
-Đây là gợi ý, không phải điều kiện bắt buộc. Chất lượng phải được xác nhận bằng QA.
-
-## Khi model bắt đầu lan man
-
-Rút gọn prompt nhưng giữ:
-
-- field contract;
-- glossary;
-- xưng hô;
-- output-only;
-- ví dụ một dòng đúng;
-- batch nhỏ hơn.
-
-Nếu model thêm giải thích, không chèn response đó vào file. Chạy lại batch với output contract nghiêm ngặt.
+Khi endpoint từng hỗ trợ, temperature khoảng `0.2–0.4` thường được dùng để tăng tính nhất quán. Đây không phải yêu cầu chuẩn và không bảo đảm chất lượng. Chọn tham số theo provider hiện tại và luôn xác nhận bằng Structural QA + Linguistic QA của V2.

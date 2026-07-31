@@ -1,183 +1,97 @@
-# 09. Pipeline thư mục AgentTranslation
+# 09. Pipeline thư mục AgentTranslation — V2
 
-## Mục tiêu
+## Trạng thái chuẩn
 
-Workflow hiện hành dịch trực tiếp từng scene từ:
-
-```text
-AgentTranslation\dotabyss-translation-main\translations\novels\<scene_id>\ja.json
-```
-
-sang:
+**ACTIVE:** `JA_JSON_TO_SEMANTIC_CHUNKS_TO_VI_JSON` (V2)
 
 ```text
-AgentTranslation\dotabyss-translation-main\translations\novels\<scene_id>\vi.json
+dotabyss-translation-main/translations/novels/<scene_id>/ja.json
+-> semantic chunks
+-> staged partial outputs
+-> merge + QA
+-> dotabyss-translation-main/translations/novels/<scene_id>/vi.json
 ```
 
-Quy trình asset bundle `.txt` cũ đã được lưu trữ. Các file trong:
+**ARCHIVED:** `JP_NOVELS_TO_EN_MATCHING_TO_VI_ASSET_TXT` (V1)
 
 ```text
-AgentTranslation\Translation\vi\RedirectedResources\assets\unnamed_assetbundle
+Translation/vi/RedirectedResources/assets/unnamed_assetbundle/*.txt
 ```
 
-chỉ là dữ liệu tham khảo hoặc translation memory, không phải output cuối của workflow hiện hành.
+Mọi đường dẫn trong tài liệu là đường dẫn tương đối từ repository root. `TRANSLATION_PROGRESS_VI.md` là nguồn quyết định active workflow và completion.
 
-Tất cả đường dẫn trong skill phải là đường dẫn tương đối, không gắn ổ đĩa như `E:` hoặc `D:`.
+## Vai trò dữ liệu
 
-## Source of Truth
+### Scene JSON V2
 
-Trước khi xử lý, agent phải đọc:
+Trong `dotabyss-translation-main/translations/novels/<scene_id>/`:
+
+- `ja.json`: nguồn dịch chính và chuẩn cấu trúc;
+- `en.json`: nguồn giải nghĩa phụ khi JP mơ hồ;
+- `vi.json`: output V2 duy nhất có thể dùng để xét completion.
+
+### Dữ liệu V1 đã lưu trữ
+
+Các file dưới:
 
 ```text
-AgentTranslation\TRANSLATION_PROGRESS_VI.md
+Translation/en/RedirectedResources/assets/unnamed_assetbundle/
+Translation/vi/RedirectedResources/assets/unnamed_assetbundle/
 ```
 
-Frontmatter của file này quyết định workflow đang hoạt động, trạng thái workflow cũ và tiêu chí hoàn thành. Nếu tài liệu khác mâu thuẫn với `active_workflow`, ưu tiên `TRANSLATION_PROGRESS_VI.md`.
+chỉ được đọc làm translation memory, đối chiếu thuật ngữ hoặc tham khảo giọng cũ. Không tạo/sửa chúng, không dùng chúng để bỏ qua scene, và không ưu tiên chúng hơn `ja.json`, trừ khi người dùng yêu cầu rõ workflow V1.
 
-## Vai trò của từng thư mục
-
-### `dotabyss-translation-main\translations\novels`
-
-Đây là nguồn chính của workflow hiện hành. Mỗi thư mục scene có thể chứa:
-
-```text
-ja.json
-en.json
-vi.json
-```
-
-`ja.json` là nguồn dịch chính. `en.json` chỉ dùng để giải nghĩa phụ hoặc đối chiếu khi câu Nhật mơ hồ. `vi.json` là output cuối sau khi merge và QA.
-
-### Asset bundle EN/VI
-
-Các thư mục:
-
-```text
-AgentTranslation\Translation\en\RedirectedResources\assets\unnamed_assetbundle
-AgentTranslation\Translation\vi\RedirectedResources\assets\unnamed_assetbundle
-```
-
-thuộc workflow cũ `JP novels -> EN matching -> VI asset TXT`. Chỉ đọc các file này khi cần tham khảo bản dịch cũ, thuật ngữ hoặc chuỗi đã từng xuất hiện. Không dùng chúng để quyết định scene nào đã hoàn thành.
-
-## Quy trình xử lý một scene
-
-Ví dụ:
-
-```text
-hmr_10010100011
-```
-
-### Bước 1 - Chọn scene
-
-Quét:
-
-```text
-AgentTranslation\dotabyss-translation-main\translations\novels\**\ja.json
-```
-
-Phân loại:
+## Trạng thái scene
 
 | Điều kiện | Trạng thái |
 |---|---|
 | Có `ja.json`, chưa có `vi.json` | `PENDING` |
-| Có `vi.json`, chưa có kết quả QA | `NEEDS_QA` |
-| `vi.json` lệch key, lỗi tag hoặc còn lỗi dịch blocker | `NEEDS_FIX` |
-| Đang xử lý trong batch | `IN_PROGRESS` |
-| Đã qua Structural QA và Linguistic QA | `COMPLETED` |
-| Thiếu dữ liệu bắt buộc | `BLOCKED` |
+| Có `vi.json`, chưa có bằng chứng đủ hai cổng QA | `NEEDS_QA` |
+| Lệch cấu trúc hoặc còn lỗi dịch Blocker/Major cần sửa | `NEEDS_FIX` |
+| Đang được batch sở hữu | `IN_PROGRESS` |
+| Structural QA và Linguistic QA đều PASS | `COMPLETED` |
+| Thiếu dữ liệu/ngữ cảnh bắt buộc | `BLOCKED` |
 
-Ưu tiên xử lý:
+Ưu tiên: `NEEDS_FIX -> NEEDS_QA -> PENDING -> BLOCKED`.
 
-```text
-NEEDS_FIX -> NEEDS_QA -> PENDING -> BLOCKED
-```
+## Xử lý một scene V2
 
-### Bước 2 - Đọc dữ liệu scene
+### 1. Chọn và khóa phạm vi
 
-Đọc `ja.json` toàn bộ. Nếu có `en.json`, chỉ dùng làm tham khảo. Nếu có `vi.json`, parse và so cấu trúc với `ja.json` trước khi quyết định sửa.
+- Đọc `TRANSLATION_PROGRESS_VI.md`.
+- Quét `dotabyss-translation-main/translations/novels/**/ja.json`.
+- Chọn scene theo ưu tiên trạng thái.
+- Ghi owner/batch để tránh hai tiến trình xử lý cùng scene.
 
-Không dịch từng key cô lập. Phải xác định:
+### 2. Đọc toàn scene
 
-- scene/event;
-- thứ tự hội thoại;
-- người nói/người nghe nếu suy ra được;
-- tag, placeholder và escape sequence;
-- cụm thoại cần giữ liền ngữ cảnh.
+Parse toàn bộ `ja.json`. Nếu có `vi.json`, parse và so key trước khi sửa. Đọc `en.json` và asset V1 chỉ khi cần hỗ trợ nghĩa.
 
-### Bước 3 - Tạo semantic chunks
+### 3. Chia semantic chunks
 
-Chia scene thành các chunk theo mạch nghĩa:
+Chia theo mạch cảnh, lượt thoại và thay đổi người nói. Mỗi chunk có danh sách key path, context lân cận, glossary và addressing decisions. Không cắt theo số dòng cứng.
 
-- không cắt ngang đoạn hội thoại liên tục;
-- giữ 5-10 dòng ngữ cảnh trước/sau khi cần;
-- mỗi chunk có danh sách key nguồn rõ ràng;
-- mỗi chunk có glossary và quy tắc xưng hô liên quan.
+### 4. Dịch ra partial output
 
-Sub-agent hoặc batch dịch chỉ được ghi partial output riêng. Không cho nhiều tiến trình cùng sửa trực tiếp `vi.json`.
+Translator chỉ ghi partial output staging được giao; không ghi trực tiếp `vi.json`. Partial output phải có key path rõ, không có lời giải thích và bảo toàn tag/placeholder/escape.
 
-### Bước 4 - Dịch
+### 5. Merge một lần
 
-Nguồn chính là `ja.json`. Bản dịch phải:
+Chỉ agent chính merge theo key path và thứ tự của `ja.json`. Từ chối merge nếu thiếu/thừa/trùng key, sai type, sai tag hoặc response không đúng schema.
 
-- giữ nguyên key JSON;
-- giữ nguyên tag như `<br>`, `<size=...>`, placeholder, escape sequence;
-- giữ đúng sắc thái, quan hệ và mức thân mật;
-- dùng `Chỉ Huy` cho Commander;
-- giữ tên riêng theo glossary;
-- không thêm giải thích ngoài nội dung game.
+### 6. QA
 
-### Bước 5 - Merge
+Chạy Structural QA trước, rồi Linguistic QA theo `docs/workflow-v2/linguistic-qa-contract.md`. Sau mọi patch ngôn ngữ, chạy lại kiểm tra cấu trúc liên quan và regression review.
 
-Agent chính merge các partial output theo đúng key path của `ja.json`. Output staging phải có đúng cùng tập key và thứ tự key với nguồn.
+### 7. Ghi output và trạng thái
 
-Không ghi `vi.json` cuối nếu:
+Chỉ ghi/duyệt `vi.json` cuối khi không còn marker nội bộ và cả hai cổng QA PASS. Agent có quyền sở hữu `TRANSLATION_PROGRESS_VI.md` mới cập nhật tiến độ; tài liệu này không trao quyền ghi chéo file.
 
-- thiếu key;
-- thừa key;
-- key sai thứ tự;
-- JSON parse lỗi;
-- tag/placeholder bị mất hoặc đổi;
-- còn tiếng Nhật sót không chủ ý;
-- có mục bị đánh dấu `[[CẦN NGỮ CẢNH]]`.
+## Điều cấm của V2
 
-### Bước 6 - QA
-
-Chạy Structural QA trước Linguistic QA:
-
-1. Parse `ja.json` và `vi.json`.
-2. So tập key và thứ tự key.
-3. So loại dữ liệu.
-4. So tag, placeholder và escape sequence.
-5. Quét tiếng Nhật/CJK sót trong value bản dịch.
-6. Kiểm tra xưng hô, thuật ngữ, giọng nhân vật và độ tự nhiên.
-
-Nếu có lỗi, sửa theo key cụ thể rồi chạy lại QA.
-
-### Bước 7 - Cập nhật tiến trình
-
-Sau khi QA hoàn tất, cập nhật `TRANSLATION_PROGRESS_VI.md`:
-
-- `last_updated`;
-- `current_batch`;
-- `next_pending_ids` nếu đã chọn batch mới;
-- thống kê scan nếu vừa rà soát lại;
-- trạng thái scene nếu có bảng trạng thái chi tiết.
-
-Không đánh dấu `COMPLETED` chỉ vì file `vi.json` tồn tại.
-
-## Quy tắc dùng asset `.txt` cũ
-
-Asset `.txt` cũ được phép dùng để:
-
-- tham khảo bản dịch đã từng có;
-- đối chiếu thuật ngữ;
-- lấy ví dụ giọng văn;
-- tạo translation memory.
-
-Asset `.txt` không được dùng để:
-
-- bỏ qua một `ja.json`;
-- ghi đè `vi.json`;
-- ưu tiên hơn nguyên văn Nhật;
-- làm output cuối của workflow hiện hành;
-- chạy lại pipeline cũ nếu người dùng không yêu cầu.
+- Không sửa key của `ja.json` hoặc `vi.json`.
+- Không coi `vi.json` hiện hữu là `COMPLETED` nếu chưa QA.
+- Không cho nhiều agent cùng sửa output cuối.
+- Không chèn `[[CẦN NGỮ CẢNH]]`, QA note hoặc giải thích vào value cuối.
+- Không chạy script chuyên V1 hay ghi asset TXT nếu không có yêu cầu rõ.
+- Không dùng thống kê V1 làm completion source of truth.

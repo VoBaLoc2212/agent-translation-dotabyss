@@ -1,135 +1,106 @@
 # 01. Quy trình dịch thuật
 
-## Mục tiêu
+## Trạng thái workflow
 
-Tạo bản dịch tiếng Việt tự nhiên, đồng nhất và có thể nhập trở lại game mà không phá cấu trúc dữ liệu.
+Tài liệu này mô tả **workflow V2 đang hoạt động**:
 
-## Giai đoạn A — Chuẩn bị
+```text
+dotabyss-translation-main/translations/novels/<scene_id>/ja.json
+-> phân tích toàn scene
+-> semantic chunks
+-> partial output ở staging
+-> merge một lần
+-> Structural QA
+-> Linguistic QA
+-> dotabyss-translation-main/translations/novels/<scene_id>/vi.json
+```
 
-### A1. Bảo vệ dữ liệu
+Workflow V1 `JP novels -> EN matching -> VI asset TXT` đã **ARCHIVED**. Dữ liệu dưới `Translation/vi/RedirectedResources/assets/unnamed_assetbundle/` chỉ là nguồn tham khảo/translation memory; không phải output và không quyết định trạng thái hoàn thành của V2.
 
-- Không sửa trực tiếp file nguồn trong lần chạy đầu tiên.
-- Tạo thư mục `output` hoặc `staging`.
-- Ghi lại hash, kích thước, encoding và newline của file nguồn khi công cụ cho phép.
-- Nếu người dùng yêu cầu ghi đè, vẫn tạo backup hoặc patch trước.
+Nguồn quyết định workflow và tiến độ là frontmatter của `TRANSLATION_PROGRESS_VI.md`.
 
-**Điều kiện hoàn tất:** Có đường dẫn nguồn, đường dẫn output và cách khôi phục rõ ràng.
+## Giai đoạn A — Chọn scene và bảo vệ dữ liệu
 
-### A2. Nhận diện định dạng
+1. Đọc `TRANSLATION_PROGRESS_VI.md`; xác nhận `active_workflow.version: 2` và `status: ACTIVE`.
+2. Quét `dotabyss-translation-main/translations/novels/**/ja.json` và phân loại scene.
+3. Ưu tiên `NEEDS_FIX -> NEEDS_QA -> PENDING -> BLOCKED`.
+4. Không sửa `ja.json`. Không cho nhiều agent cùng ghi `vi.json`.
+5. Mỗi translator chỉ ghi partial output được giao; agent chính chịu trách nhiệm merge.
 
-Với mỗi loại file, xác định:
+Nếu `vi.json` đã tồn tại, parse và so cấu trúc trước khi sửa. Không xem sự tồn tại của file là bằng chứng `COMPLETED`.
 
-- delimiter;
-- field được dịch;
-- field kỹ thuật;
-- quy tắc quote/escape;
-- encoding;
-- BOM;
-- newline;
-- tag hoặc placeholder;
-- liệu một câu có thể trải qua nhiều dòng hay không.
+**Điều kiện hoàn tất:** scene, trạng thái, phạm vi key, staging path và quyền ghi đã rõ.
 
-**Điều kiện hoàn tất:** Có ít nhất một dòng được phân tích field-by-field và số cột kỳ vọng.
+## Giai đoạn B — Nhận diện cấu trúc JSON
 
-### A3. Tạo context pack
+Với `ja.json`, phải xác định:
 
-Mỗi lô dịch phải có:
+- cấu trúc object/array và thứ tự key;
+- key path được dịch;
+- kiểu value;
+- tag, placeholder, escape sequence và xuống dòng trong value;
+- encoding/newline khi công cụ ghi file có thể làm thay đổi chúng.
 
-- tên cảnh hoặc event;
-- 5–10 dòng trước và sau;
-- người nói;
-- người nghe;
-- quan hệ;
-- glossary liên quan;
-- quyết định xưng hô;
-- bản dịch gần nhất của cùng nhân vật.
+Key JSON là bất biến, kể cả khi key là nguyên văn tiếng Nhật hoặc trông bất thường. Chỉ dịch string value được xác định là nội dung người dùng nhìn thấy; giữ nguyên number, boolean, null và dữ liệu kỹ thuật.
 
-**Điều kiện hoàn tất:** Không còn dòng quan trọng bị dịch hoàn toàn cô lập.
+**Điều kiện hoàn tất:** có manifest key path và snapshot cấu trúc nguồn.
 
-## Giai đoạn B — Nghiên cứu
+## Giai đoạn C — Nạp ngữ cảnh và chia semantic chunks
 
-Chỉ tra cứu khi nó làm thay đổi một trong các yếu tố:
+Đọc toàn bộ scene trước khi chia chunk. Mỗi chunk phải có:
 
-- giới tính hoặc vai trò;
-- quan hệ với Chỉ Huy;
-- tính cách;
-- chức danh;
-- năng lực, vũ khí, phe phái;
-- bối cảnh event;
-- cách gọi đặc biệt.
+- ID scene và danh sách key path;
+- các câu liền trước/sau cần thiết;
+- người nói, người nghe và quan hệ nếu xác định được;
+- glossary, character registry và quyết định xưng hô liên quan;
+- bản dịch gần nhất của cùng nhân vật;
+- unresolved items được gắn cờ ngoài output.
 
-Ưu tiên:
+Không cắt ngang một lượt thoại liên tục chỉ để đạt số dòng cố định. Kích thước chunk phụ thuộc mạch nghĩa, không phụ thuộc model/provider.
 
-1. File game và nội dung cùng event.
-2. Glossary/character registry đã được người dùng duyệt.
-3. Wiki GameWith.
-4. Suy luận có gắn nhãn.
+## Giai đoạn D — Dịch và review từng chunk
 
-**Điều kiện hoàn tất:** Mọi quyết định không hiển nhiên đều có nguồn hoặc cờ `CẦN XÁC NHẬN`.
+### Pass 1 — Trung thành
 
-## Giai đoạn C — Dịch
+- giữ đủ ý, chủ thể, sắc thái và mức chắc chắn;
+- giữ nguyên key, tag, placeholder và escape sequence;
+- dùng JP trong `ja.json` làm nguồn chính;
+- chỉ dùng `en.json` hoặc asset V1 làm tham khảo phụ.
 
-### C1. Dịch ý trước, trau chuốt sau
-
-Pass 1:
-
-- giữ đủ nội dung;
-- xác định chủ thể;
-- giữ sắc thái;
-- giữ cấu trúc kỹ thuật.
-
-Pass 2:
+### Pass 2 — Tiếng Việt tự nhiên
 
 - Việt hóa trật tự câu;
-- sửa nhịp hội thoại;
-- làm rõ chủ ngữ khi tiếng Việt cần;
-- loại bỏ lối dịch máy;
-- đồng bộ xưng hô.
+- sửa nhịp hội thoại và dấu câu;
+- đồng bộ thuật ngữ, xưng hô và giọng nhân vật;
+- không thêm lore, hành động hoặc lời giải thích.
 
-### C2. Độ dài
+Dòng thiếu ngữ cảnh phải vào QA log; không chèn `[[CẦN NGỮ CẢNH]]` vào `vi.json` cuối.
 
-Không ép độ dài bằng mọi giá. Tuy nhiên:
+## Giai đoạn E — Merge
 
-- Tránh câu dài bất thường trong hộp thoại.
-- Dùng `<br>` theo giới hạn UI hiện có.
-- Không tự thêm tag nếu chưa biết game hỗ trợ.
-- Nếu bản dịch dài hơn nhiều, ghi vào QA log để kiểm tra hiển thị.
+Agent chính merge partial output theo đúng key path và thứ tự của `ja.json`. Không ghi output cuối khi:
 
-### C3. Dịch theo lô
+- JSON không parse được;
+- thiếu/thừa/đổi thứ tự key;
+- value type hoặc độ dài array thay đổi;
+- mất/đổi tag, placeholder hoặc escape sequence;
+- còn marker nội bộ, lời giải thích hoặc tiếng Nhật sót không chủ ý.
 
-Khuyến nghị:
+## Giai đoạn F — Hai cổng QA
 
-- Hội thoại thường: 20–40 dòng/lô.
-- Lore hoặc cảnh thay đổi người nói nhanh: 10–25 dòng/lô.
-- H-18 hoặc cảnh cần sắc thái cao: 10–20 dòng/lô.
-- Luôn mang theo 5–10 dòng cuối lô trước.
+1. **Structural QA:** parse JSON, key path/order, type, array, tag, placeholder, escape, empty/missing value.
+2. **Linguistic QA:** độ đúng nghĩa, đầy đủ, tự nhiên, thuật ngữ, xưng hô, giọng nhân vật, lore và mức độ nội dung.
 
-**Điều kiện hoàn tất:** Không có dòng bị thiếu, trùng hoặc chuyển vị.
+Linguistic QA tuân theo `docs/workflow-v2/linguistic-qa-contract.md`. Structural QA phải PASS trước khi scene được duyệt Linguistic QA cuối.
 
-## Giai đoạn D — QA
-
-Thực hiện theo thứ tự:
-
-1. Structural QA.
-2. Terminology QA.
-3. Addressing QA.
-4. Naturalness QA.
-5. Lore QA.
-6. H-18 fidelity QA khi có.
-7. Diff review.
-
-Không sửa lỗi ngôn ngữ bằng cách làm thay đổi field kỹ thuật.
-
-## Giai đoạn E — Ghi và bàn giao
+## Giai đoạn G — Bàn giao
 
 Bàn giao gồm:
 
-- output;
-- diff;
-- file manifest;
-- glossary cập nhật;
-- character registry cập nhật;
-- QA log;
-- danh sách câu cần người dùng quyết định.
+- `vi.json` đã qua cả hai cổng QA;
+- diff chỉ thay đổi value hợp lệ;
+- QA report và unresolved items;
+- glossary/character decisions cần cập nhật;
+- trạng thái scene đề xuất.
 
-Không đánh dấu “hoàn tất” nếu còn lỗi blocker như sai số cột, mất tag, mất ID hoặc thiếu dòng.
+Chỉ đánh dấu `COMPLETED` khi mọi tiêu chí V2 trong `TRANSLATION_PROGRESS_VI.md` được đáp ứng. Việc cập nhật file tiến độ thuộc agent có quyền sở hữu file đó, không thuộc tài liệu này.

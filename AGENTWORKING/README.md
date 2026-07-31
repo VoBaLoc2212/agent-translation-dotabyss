@@ -1,37 +1,31 @@
-# Archived workflow scripts
+# AGENTWORKING — Archived and One-Off Tools
 
-The scripts in this directory belong primarily to the legacy translation workflow:
+This directory primarily contains experimental, scene-specific, and historical pipeline artifacts. Its default classification is `LEGACY_V1`; data outputs are historical/reference material.
 
-```text
-JP novels
-→ EN matching
-→ VI asset TXT
-```
+Nothing in this directory may be executed automatically. It must not produce output for active Workflow V2.
 
-They are retained for historical reference, debugging and translation-memory extraction.
+## Default legacy indicators
 
-They must not be executed automatically during the active workflow:
+Scripts containing names or logic such as the following are legacy by default:
 
-```text
-ja.json
-→ semantic chunks
-→ vi.json
-```
+- `asset`;
+- `match_jp` / JP–EN matching;
+- `build_vi_asset`;
+- `translate_asset`;
+- a concrete scene identifier such as `hmn_...`, `mas_...`, `hmr_...`, or `evs_...`.
 
-Before executing any script in this directory, the agent must:
+Scene-specific scripts are one-off historical tools, not reusable V2 pipeline components.
 
-1. Read `TRANSLATION_PROGRESS_VI.md`.
-2. Confirm that the script is compatible with the active workflow.
-3. Explain why the script is required.
-4. Confirm that it does not write to asset TXT output.
-5. Prefer scripts located under the current V2 workflow directory.
+## Before any manual execution
 
-Scripts with names containing the following terms should be treated as legacy by default:
+The operator must state:
 
-* `asset`;
-* `match_en`;
-* `jp_en`;
-* `translate_asset`;
-* `build_vi_asset`.
+1. exact input paths;
+2. exact output/write paths;
+3. expected side effects;
+4. why V2 tools cannot perform the task;
+5. backup/recovery method.
 
-Do not modify or delete historical output unless explicitly requested.
+Do not use these scripts to create or update active V2 `vi.json` or legacy asset TXT unless the current user explicitly requests V1.
+
+See `AGENTWORKING/LEGACY_MANIFEST.json` for conservative per-file classification. `UNCLASSIFIED` means the purpose is uncertain and must not be guessed or auto-run.

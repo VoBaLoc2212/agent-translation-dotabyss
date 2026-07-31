@@ -1,8 +1,12 @@
-# Dot Abyss RPG/VN Vietnamese Translator
+# Dot Abyss RPG/VN Vietnamese Translator Skill
 
-Gói này là một Hermes skill cục bộ dành cho quy trình Việt hóa Dot Abyss theo phong cách RPG và visual novel.
+This directory is the project-local Hermes skill for the active ordered-JSON Workflow V2.
 
-## Cấu trúc
+## Authority
+
+Read repository-root `.hermes.md` and `TRANSLATION_PROGRESS_VI.md` first. V2 translates scene `ja.json` values into same-folder `vi.json`; Japanese keys and order are immutable. `en.json` and legacy asset TXT are secondary references only.
+
+## Structure
 
 ```text
 dotabyss-rpg-vn-translator/
@@ -15,71 +19,40 @@ dotabyss-rpg-vn-translator/
 └── examples/
 ```
 
-## Cài trên Windows
+## Installation
 
-Mở PowerShell tại thư mục này:
+Use the included installer if the skill is not already available, then open a new Hermes session. The install destination may vary by OS; do not embed project paths into the skill install path.
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass
 .\install.ps1
 ```
 
-Nếu Hermes Home nằm trên ổ cứng rời:
+Verify with:
 
-```powershell
-.\install.ps1 -HermesHome "E:\Hermes"
-```
-
-Sau đó mở **phiên Hermes mới** và kiểm tra:
-
-```powershell
+```text
 hermes skills list
-hermes chat -q "/dotabyss-rpg-vn-translator Hãy mô tả quy trình dịch."
+/dotabyss-rpg-vn-translator
 ```
 
-Hermes nạp danh sách skill lúc bắt đầu phiên, vì vậy phiên đang mở trước khi cài có thể chưa nhìn thấy skill.
+## Start V2
 
-## Bắt đầu dịch
+Use `CONTINUE_TRANSLATION.md` at repository root or the prompts in `docs/10-start-translation-prompts.md`.
 
-Sao chép prompt trong:
+Core commands:
 
-```text
-docs/10-start-translation-prompts.md
+```bash
+python dotabyss-translation-main/tools/vi_pipeline/cli.py audit
+python dotabyss-translation-main/tools/vi_pipeline/cli.py prepare --scene <scene_id>
+python dotabyss-translation-main/tools/vi_pipeline/cli.py validate --scene <scene_id>
+python dotabyss-translation-main/tools/vi_pipeline/cli.py merge --scene <scene_id>
 ```
 
-Trước lần chạy đầu tiên, điền:
+## Safety
 
-- thư mục nguồn;
-- thư mục output;
-- định dạng file;
-- glossary hiện có;
-- quy tắc tên nhân vật;
-- mức độ cho phép ghi đè.
-
-## Nguyên tắc an toàn
-
-- Mặc định không ghi đè nguồn.
-- Không đặt API key, token Telegram/Discord hoặc mật khẩu trong file cần dịch.
-- Kiểm tra diff trước khi thay thế file game.
-
-## Quy tắc dấu phẩy của asset bundle
-
-Trong phần lời dịch, không dùng dấu phẩy ASCII `,` vì ký tự đó có thể bị parser hiểu là delimiter. Dùng dấu:
-
-```text
-‚
-```
-
-Dấu `‚` chỉ thay dấu phẩy trong nội dung lời thoại. Các dấu phẩy ASCII `,` ngăn cách field phải giữ nguyên.
-
-## Pipeline thư mục tương đối
-
-Skill dùng các đường dẫn tương đối dưới thư mục làm việc:
-
-```text
-AgentTranslation\dotabyss-translation-main\translations\novels
-AgentTranslation\Translation\en\RedirectedResources\assets\unnamed_assetbundle
-AgentTranslation\Translation\vi\RedirectedResources\assets\unnamed_assetbundle
-```
-
-Không cần ghi ổ đĩa `E:` hoặc `D:` trong prompt.
+- Do not modify `ja.json`.
+- Translators write only chunk partials; parent writes final `vi.json`.
+- Preserve keys, order, tags, placeholders, and escapes exactly.
+- Do not expose secrets or overwrite `.env`.
+- V1 asset delimiter guidance applies only to archived unquoted TXT assets, never JSON.
+- Review diff and QA reports before any final apply.
