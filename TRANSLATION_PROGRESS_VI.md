@@ -20,17 +20,29 @@ output_filename: vi.json
 progress_authority: TRANSLATION_PROGRESS_VI.md
 
 selection_priority:
+  - RESUME_CURRENT_BATCH
   - NEEDS_FIX
   - NEEDS_QA
   - PENDING
-  - BLOCKED
+
+blocked_policy:
+  automatic_selection: false
+  requires_user_decision: true
 
 last_updated: 2026-07-30T16:30:16.834003+00:00
-current_batch: []
+current_batch:
+  id: null
+  scene_id: null
+  status: null
+  started_at: null
+  workspace: null
+  pending_chunks: []
+  completed_chunks: []
+  failed_chunks: []
 last_completed_scene: null
 ---
 
-# Tiến trình Việt hóa Dot Abyss — Workflow V2
+# Tiến trình Việt hóa Dot Abyss - Workflow V2
 
 ## 1. Workflow hiện hành
 
@@ -59,14 +71,47 @@ V1 (`JP novels → EN matching → VI asset TXT`) là `ARCHIVED` và `REFERENCE_
 
 Sự tồn tại của `vi.json` không đủ để đặt `COMPLETED`.
 
-## 4. Thuật toán chọn scene
+## 4. Thuật toán chọn và phục hồi công việc
 
 1. Chạy audit.
-2. Ưu tiên `NEEDS_FIX → NEEDS_QA → PENDING → BLOCKED`.
-3. Không chọn scene đang thuộc batch của agent khác.
-4. Chuẩn bị workspace và semantic chunks.
-5. Merge/validate/linguistic QA/patch tối đa ba vòng cho cùng blocker.
-6. Sau ba vòng chưa sửa được: đặt `BLOCKED`, ghi lý do, không công bố `COMPLETED`.
+
+2. Kiểm tra `current_batch` trước khi chọn scene mới.
+
+3. Nếu `current_batch.status` là `IN_PROGRESS`:
+   - Kiểm tra scene và workspace còn tồn tại.
+   - Kiểm tra source hash có còn khớp `ja.json`.
+   - Kiểm tra các partial output đã hoàn thành.
+   - Tiếp tục các chunk còn thiếu.
+   - Không tạo batch mới.
+
+4. Nếu batch cũ không thể phục hồi:
+   - Ghi rõ nguyên nhân.
+   - Chuyển scene thành `NEEDS_FIX` hoặc `BLOCKED`.
+   - Không tự xóa workspace hay partial output.
+
+5. Nếu không có batch đang hoạt động, chọn đúng một scene theo thứ tự:
+
+   `NEEDS_FIX → NEEDS_QA → PENDING`
+
+6. Không tự động chọn scene `BLOCKED`.
+
+7. Nếu chỉ còn scene `BLOCKED`:
+   - Ghi scene và nguyên nhân bị chặn.
+   - Ghi quyết định hoặc dữ liệu cần người dùng cung cấp.
+   - Dừng thay vì tự suy đoán.
+
+8. Không chọn scene đang thuộc batch của agent khác.
+
+9. Chuẩn bị workspace và semantic chunks.
+
+10. Một scene có thể có nhiều hơn ba chunk, nhưng chỉ được chạy tối đa ba sub-agent đồng thời. Các chunk dư phải được xử lý trong lượt tiếp theo.
+
+11. Merge, validate, linguistic QA và targeted patch tối đa ba vòng cho cùng một blocker.
+
+12. Sau ba vòng chưa sửa được:
+   - Đặt `NEEDS_FIX` nếu nguyên nhân kỹ thuật hoặc bản dịch vẫn có thể tự xử lý sau.
+   - Đặt `BLOCKED` nếu cần dữ liệu hoặc quyết định từ người dùng.
+   - Không công bố `COMPLETED`.
 
 ## 5. Bảng tiến trình hiện hành
 
@@ -98,14 +143,14 @@ Các scene có structure hợp lệ hiện được xem là `NEEDS_QA` cho tới
 
 Các scene có JSON/key/order/token/content blocker được phân loại `NEEDS_FIX`; chi tiết nằm trong `reports/vi/structural-issues.json`.
 
-## 9. Điểm cần người dùng quyết định
+## 9. Điều cần người dùng quyết định
 
 - Scene có nội dung người lớn hoặc tuổi nhân vật không rõ phải được xử lý theo chính sách an toàn hiện hành.
 - Baseline audit không tự động sửa hay xóa bản dịch lịch sử.
 
 ## 10. Thống kê lịch sử
 
-Toàn bộ số liệu, danh sách asset và ghi chú cũ đã được bảo toàn nguyên văn tại:
+Toàn bộ số liệu, danh sách asset và ghi chú cũ đã được bảo toàn nguyên vẹn tại:
 
 `docs/history/TRANSLATION_PROGRESS_VI_legacy_snapshot.md`
 

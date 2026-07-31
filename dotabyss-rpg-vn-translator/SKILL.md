@@ -78,7 +78,7 @@ Do not use `${HERMES_SKILL_DIR}` for repository-root or scene paths.
 ## Sub-Agent Architecture
 
 - Parent orchestrator owns scene selection, assignments, merge, final apply, progress, and acceptance.
-- Use at most three translator agents concurrently per batch.
+- Use at most three translator agents concurrently per delegation wave.
 - Each translator owns exactly one non-overlapping partial:
   `dotabyss-translation-main/work/vi_pipeline/<scene_id>/translated/chunk_NNN.vi.json`.
 - Translators never edit real `vi.json`.
@@ -87,15 +87,65 @@ Do not use `${HERMES_SKILL_DIR}` for repository-root or scene paths.
 - Fixers consume issues and create guarded patches under the scene workspace.
 - Parent applies patches only after source hash, key, old value, and token checks pass.
 
-## Scene Selection
+## Scene Selection and Recovery
 
-Run V2 audit, then select:
+Before selecting new work:
+
+1. Read `current_batch` from `TRANSLATION_PROGRESS_VI.md`.
+2. Inspect all scenes marked `IN_PROGRESS`.
+3. If a valid active workspace exists:
+   - verify the current `ja.json` source hash;
+   - inspect completed translator partials;
+   - resume only missing or failed chunks;
+   - do not create a new batch.
+4. If the active batch is stale or invalid:
+   - preserve its workspace;
+   - record the cause;
+   - classify the scene as `NEEDS_FIX` or `BLOCKED`.
+
+Only when no valid active batch exists, select exactly one scene by:
 
 ```text
-NEEDS_FIX → NEEDS_QA → PENDING → BLOCKED
+NEEDS_FIX → NEEDS_QA → PENDING
 ```
 
+Never automatically select `BLOCKED`.
+
+If only `BLOCKED` scenes remain:
+
+- report the affected scene IDs;
+- explain what data or decision is missing;
+- do not invent an answer;
+- stop without selecting a blocked scene.
+
 Definitions come from `TRANSLATION_PROGRESS_VI.md`. Existing `vi.json` is never sufficient for `COMPLETED`; QA hashes must match the current source.
+
+## Batch State Persistence
+
+The authoritative runtime batch state is stored at:
+
+`dotabyss-translation-main/work/vi_pipeline/<scene_id>/state.json`
+
+`TRANSLATION_PROGRESS_VI.md` contains only the human-readable summary.
+
+Before selecting new work:
+
+1. Read `current_batch` from the progress document.
+2. Inspect all existing workspace `state.json` files.
+3. If the progress document and workspace state disagree, prefer the valid
+   workspace state whose source hash matches the current `ja.json`.
+4. Record the inconsistency in the QA or audit report.
+
+The parent orchestrator must update `state.json`:
+
+- before spawning each delegation wave;
+- after each chunk succeeds or fails;
+- before merge;
+- after validation;
+- after patching;
+- when the scene reaches its final status.
+
+Sub-agents must never update `state.json`.
 
 ## Semantic Chunking
 
@@ -106,7 +156,10 @@ Because source is an ordered flat object, entry order is dialogue order.
 - Include up to five entries before and after as read-only context.
 - Translation ranges may not overlap.
 - Context-only entries never enter merge output.
-- Use at most three chunks in one delegation batch.
+- A scene may contain more than three semantic chunks.
+- Three is the maximum number of translator sub-agents running concurrently, not the maximum number of chunks in the scene.
+- Process chunks in waves of at most three.
+- Do not merge until every required chunk has a valid partial output.
 - Adjust boundaries for semantic continuity; scripts cannot infer speakers perfectly.
 - If speaker metadata is unavailable, use `speaker: null` and infer cautiously during linguistic QA.
 
@@ -161,7 +214,14 @@ Fixers create patch JSON; they do not directly edit staging/final output. Apply 
 - `new_value` is a string;
 - exact placeholder/tag validation passes.
 
-Reject stale patches. Before applying to real `vi.json`, create a backup and use temp-file + atomic replace. Retry a blocker at most three controlled rounds; then mark `BLOCKED` rather than making random edits.
+Reject stale patches. Before applying to real `vi.json`, create a backup and use temp-file + atomic replace. Retry a blocker at most three controlled rounds.
+
+After three controlled repair rounds:
+
+- use `NEEDS_FIX` when the remaining issue is technical or translational and may be resolved in a later repair session;
+- use `BLOCKED` only when external information or a user decision is required;
+- preserve the last valid staging output;
+- do not publish the scene as `COMPLETED`.
 
 ## Progress Update
 
